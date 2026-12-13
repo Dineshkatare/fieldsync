@@ -46,3 +46,16 @@ app.*.map.json
 
 # Widget Preview related
 .widget_preview/
+
+# Secrets: never commit these. Use .env.example as the template.
+.env
+.env.*
+!.env.example
+*.jks
+*.keystore
+*.p12
+*.pem
+**/android/key.properties
+google-services.json
+GoogleService-Info.plist
+firebase_options.dart
