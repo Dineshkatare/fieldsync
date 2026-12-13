@@ -1,0 +1,13 @@
+include: package:very_good_analysis/analysis_options.yaml
+
+analyzer:
+  exclude:
+    - build/**
+    - android/**
+    - ios/**
+
+linter:
+  rules:
+    # This is an app, not a published package. Doc comments on every public
+    # widget would be noise; document the non-obvious parts instead.
+    public_member_api_docs: false

@@ -1,0 +1,11 @@
+# Store text files with LF endings so Windows, macOS and Linux CI agree.
+* text=auto eol=lf
+
+# Windows scripts need CRLF.
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+# Binary files: never touch line endings.
+*.png binary
+*.jpg binary
+*.jar binary
