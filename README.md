@@ -1,5 +1,7 @@
 # fieldsync
 
+[![CI](https://github.com/Dineshkatare/fieldsync/actions/workflows/ci.yaml/badge.svg)](https://github.com/Dineshkatare/fieldsync/actions/workflows/ci.yaml)
+
 Offline-first field inspection app built with Flutter. Inspectors capture checklists and photos with no signal; the app syncs and resolves conflicts when they're back online.
 
 **Status:** early development. The project skeleton is in place; see the [roadmap board](https://github.com/users/Dineshkatare/projects/3) for what's next.
@@ -13,13 +15,15 @@ flutter pub get
 flutter run
 ```
 
-Checks run before every commit:
+Run the same checks as CI before pushing:
 
 ```bash
-dart format --output=none --set-exit-if-changed lib test
+dart format --output=none --set-exit-if-changed .
 flutter analyze
 flutter test --coverage
 ```
+
+[CI](.github/workflows/ci.yaml) runs these on every pull request and every push to `main`, and builds a debug APK in parallel. The coverage report (`lcov.info`) is attached to each run.
 
 ## Project structure
 
