@@ -1,4 +1,5 @@
 import 'package:fieldsync/core/result.dart';
+import 'package:fieldsync/features/inspections/domain/models/checklist_item.dart';
 import 'package:meta/meta.dart';
 
 enum InspectionStatus { draft, completed }
@@ -63,8 +64,24 @@ final class const Inspection({
   }
 
   /// Marks the inspection as completed, which locks it against edits.
-  Result<Inspection> complete({required DateTime now}) {
+  ///
+  /// [items] is this inspection's checklist, and every item must be answered
+  /// first. An empty checklist is allowed (e.g. a photo-only inspection).
+  /// Passing another inspection's items is a bug in the caller, so it
+  /// throws instead of returning a [Failure].
+  Result<Inspection> complete({
+    required List<ChecklistItem> items,
+    required DateTime now,
+  }) {
     if (isCompleted) return Err(_lockedFailure);
+    if (items.any((item) => item.inspectionId != id)) {
+      throw ArgumentError('Some items belong to another inspection.', 'items');
+    }
+    if (!items.every((item) => item.isAnswered)) {
+      return Err(
+        ValidationFailure('Answer every checklist item before completing.'),
+      );
+    }
 
     return Ok(_copyWith(status: InspectionStatus.completed, updatedAt: now));
   }

@@ -1,4 +1,5 @@
 import 'package:fieldsync/core/result.dart';
+import 'package:fieldsync/features/inspections/domain/models/checklist_item.dart';
 import 'package:fieldsync/features/inspections/domain/models/inspection.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -75,7 +76,7 @@ void main() {
     });
 
     test('fails when the inspection is completed', () {
-      final completed = expectOk(draft().complete(now: later));
+      final completed = expectOk(draft().complete(items: const [], now: later));
 
       expect(
         expectErr(completed.rename('New', now: later)).message,
@@ -85,18 +86,56 @@ void main() {
   });
 
   group('complete', () {
+    ChecklistItem item(
+      String id, {
+      CheckResult result = CheckResult.pass,
+      String inspectionId = 'insp-1',
+    }) => ChecklistItem(
+      id: id,
+      inspectionId: inspectionId,
+      label: 'Check $id',
+      result: result,
+    );
+
     test('marks the inspection completed and updates updatedAt', () {
-      final completed = expectOk(draft().complete(now: later));
+      final items = [item('1'), item('2', result: CheckResult.notApplicable)];
+
+      final completed = expectOk(draft().complete(items: items, now: later));
 
       expect(completed.isCompleted, isTrue);
       expect(completed.updatedAt, later);
     });
 
-    test('fails when it is already completed', () {
-      final completed = expectOk(draft().complete(now: later));
+    test('an empty checklist can be completed', () {
+      expect(
+        expectOk(draft().complete(items: const [], now: later)).isCompleted,
+        isTrue,
+      );
+    });
+
+    test('fails while any checklist item is unanswered', () {
+      final items = [item('1'), item('2', result: CheckResult.unanswered)];
+
+      final failure = expectErr(draft().complete(items: items, now: later));
+
+      expect(failure, isA<ValidationFailure>());
+      expect(failure.message, 'Answer every checklist item before completing.');
+    });
+
+    test('throws when given items from another inspection', () {
+      final items = [item('1'), item('2', inspectionId: 'other')];
 
       expect(
-        expectErr(completed.complete(now: later)),
+        () => draft().complete(items: items, now: later),
+        throwsArgumentError,
+      );
+    });
+
+    test('fails when it is already completed', () {
+      final completed = expectOk(draft().complete(items: const [], now: later));
+
+      expect(
+        expectErr(completed.complete(items: const [], now: later)),
         isA<ValidationFailure>(),
       );
     });
