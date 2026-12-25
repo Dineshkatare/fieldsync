@@ -4,7 +4,7 @@
 
 Offline-first field inspection app built with Flutter. Inspectors capture checklists and photos with no signal; the app syncs and resolves conflicts when they're back online.
 
-**Status:** early development. The project skeleton is in place; see the [roadmap board](https://github.com/users/Dineshkatare/projects/3) for what's next.
+**Status:** early development. The domain models and local database are in place; the screens and sync are next. See the [roadmap board](https://github.com/users/Dineshkatare/projects/3) for the plan.
 
 ## How to run
 
@@ -33,6 +33,25 @@ A table change also needs a higher `schemaVersion` in `app_database.dart` and a 
 
 [CI](.github/workflows/ci.yaml) runs these on every pull request and every push to `main`, and builds a debug APK in parallel. The coverage report (`lcov.info`) is attached to each run.
 
+## Architecture
+
+The device's database is the source of truth. Screens read and write only that, and sync will run separately. Dashed parts are planned.
+
+```mermaid
+flowchart LR
+  UI["Screens"] -.-> Repo["InspectionRepository<br/>(domain interface)"]
+  Repo --> Impl["DriftInspectionRepository"]
+  Impl --> DB[("SQLite via Drift")]
+  DB -.-> Sync["Sync engine"]
+  Sync -.-> API["Supabase"]
+```
+
+Decisions and their trade-offs are recorded in [docs/adr](docs/adr):
+
+- [ADR-0001: Use Drift (SQLite) as the local database](docs/adr/0001-local-database.md)
+
+What I learned along the way is in the [devlog](docs/devlog.md).
+
 ## Project structure
 
 ```
@@ -44,6 +63,7 @@ lib/
       domain/              # pure Dart models and rules, no Flutter imports
       data/                # local database and sync with the backend
       presentation/        # screens and widgets
+docs/                      # decision records (ADRs) and devlog
 drift_schemas/             # exported database schema, one file per version
 test/                      # mirrors lib/
 ```
