@@ -5,6 +5,11 @@
 *.bat text eol=crlf
 *.cmd text eol=crlf
 
+# Generated code: collapsed in GitHub diffs, left out of language stats.
+*.g.dart linguist-generated
+drift_schemas/** linguist-generated
+test/drift/**/generated/** linguist-generated
+
 # Binary files: never touch line endings.
 *.png binary
 *.jpg binary
