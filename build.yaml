@@ -1,0 +1,15 @@
+targets:
+  $default:
+    builders:
+      drift_dev:
+        # Only these folders contain Drift code; skipping the rest is faster.
+        generate_for:
+          - lib/core/database/**
+          - lib/features/*/data/local/**
+        options:
+          # Used by `dart run drift_dev make-migrations`.
+          databases:
+            app_database: lib/core/database/app_database.dart
+          # ISO-8601 text keeps milliseconds and UTC. The default (unix
+          # seconds) would lose both.
+          store_date_time_values_as_text: true

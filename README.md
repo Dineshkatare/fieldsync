@@ -23,6 +23,14 @@ flutter analyze
 flutter test --coverage
 ```
 
+After changing a database table or DAO, regenerate the Drift code (it is committed, and CI checks it is up to date):
+
+```bash
+dart run build_runner build
+```
+
+A table change also needs a higher `schemaVersion` in `app_database.dart` and a migration: `dart run drift_dev make-migrations`.
+
 [CI](.github/workflows/ci.yaml) runs these on every pull request and every push to `main`, and builds a debug APK in parallel. The coverage report (`lcov.info`) is attached to each run.
 
 ## Project structure
@@ -30,12 +38,13 @@ flutter test --coverage
 ```
 lib/
   app.dart                 # MaterialApp: theme and home screen
-  core/                    # code shared by all features (theme, later: errors, utils)
+  core/                    # code shared by all features (theme, database, Result type)
   features/
     inspections/
       domain/              # pure Dart models and rules, no Flutter imports
       data/                # local database and sync with the backend
       presentation/        # screens and widgets
+drift_schemas/             # exported database schema, one file per version
 test/                      # mirrors lib/
 ```
 

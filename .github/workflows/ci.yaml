@@ -53,6 +53,16 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
+      # Generated files are committed. Regenerate them and fail if the result
+      # differs, so they can't fall behind the code they come from.
+      - name: Check generated code is up to date
+        run: |
+          dart run build_runner build
+          dart run drift_dev schema generate drift_schemas/app_database test/drift/app_database/generated
+          dart format lib test
+          git add --intent-to-add .
+          git diff --exit-code
+
   # Runs in parallel with `checks` for faster feedback.
   build-android:
     name: Build debug APK
