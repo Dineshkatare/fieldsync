@@ -52,11 +52,11 @@ class InspectionsDao extends DatabaseAccessor<AppDatabase>
     await batch((b) => b.insertAll(checklistItems, rows));
   });
 
-  /// Inserts the row [build] returns for the next free position.
+  /// Inserts the row [build] makes for the next free position, and returns it.
   ///
   /// Reading the last position and inserting share a transaction, so two
   /// items added at the same time can't get the same place.
-  Future<void> appendChecklistItem(
+  Future<ChecklistItemRow> appendChecklistItem(
     String inspectionId,
     ChecklistItemRow Function(int position) build,
   ) => transaction(() async {
@@ -65,12 +65,21 @@ class InspectionsDao extends DatabaseAccessor<AppDatabase>
       ..addColumns([last])
       ..where(checklistItems.inspectionId.equals(inspectionId));
     final lastPosition = (await query.getSingle()).read(last) ?? -1;
-    await into(checklistItems).insert(build(lastPosition + 1));
+    final row = build(lastPosition + 1);
+    await into(checklistItems).insert(row);
+    return row;
   });
 
-  /// Saves an answer and returns how many rows changed (0 = unknown id).
-  Future<int> updateChecklistItem(String id, ChecklistItemsCompanion changes) =>
-      (update(checklistItems)..where((t) => t.id.equals(id))).write(changes);
+  /// Changes one item and returns the new row, or null for an unknown id.
+  Future<ChecklistItemRow?> updateChecklistItem(
+    String id,
+    ChecklistItemsCompanion changes,
+  ) async {
+    final rows = await (update(
+      checklistItems,
+    )..where((t) => t.id.equals(id))).writeReturning(changes);
+    return rows.singleOrNull;
+  }
 
   /// Photos in the order they were first saved on this device.
   Future<List<PhotoRow>> photosFor(String inspectionId) =>
@@ -78,6 +87,9 @@ class InspectionsDao extends DatabaseAccessor<AppDatabase>
             ..where((t) => t.inspectionId.equals(inspectionId))
             ..orderBy([(t) => OrderingTerm.asc(photos.rowId)]))
           .get();
+
+  Future<PhotoRow?> findPhoto(String id) =>
+      (select(photos)..where((t) => t.id.equals(id))).getSingleOrNull();
 
   Future<void> upsertPhoto(PhotoRow row) =>
       into(photos).insertOnConflictUpdate(row);

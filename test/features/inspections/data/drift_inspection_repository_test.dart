@@ -9,6 +9,14 @@ import 'package:fieldsync/features/inspections/domain/models/checklist_item.dart
 import 'package:fieldsync/features/inspections/domain/models/inspection.dart';
 import 'package:fieldsync/features/inspections/domain/models/inspection_photo.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:uuid/uuid.dart';
+
+DriftInspectionRepository repositoryFor(AppDatabase database) =>
+    DriftInspectionRepository(
+      database,
+      newId: const Uuid().v7,
+      now: () => DateTime.utc(2026, 12, 27),
+    );
 
 void main() {
   late AppDatabase database;
@@ -21,7 +29,7 @@ void main() {
         closeStreamsSynchronously: true,
       ),
     );
-    repository = DriftInspectionRepository(database.inspectionsDao);
+    repository = repositoryFor(database);
   });
 
   tearDown(() => database.close());
@@ -119,12 +127,11 @@ void main() {
     final file = File('${folder.path}/fieldsync.sqlite');
 
     final before = AppDatabase(NativeDatabase(file));
-    await DriftInspectionRepository(before.inspectionsDao)
-        .createInspection(inspection(), [item('a')]);
+    await repositoryFor(before).createInspection(inspection(), [item('a')]);
     await before.close();
 
     final after = AppDatabase(NativeDatabase(file));
-    final reopened = DriftInspectionRepository(after.inspectionsDao);
+    final reopened = repositoryFor(after);
     final found = await reopened.findInspection('insp-1');
     final checklist = await reopened.checklistFor('insp-1');
     await after.close();
