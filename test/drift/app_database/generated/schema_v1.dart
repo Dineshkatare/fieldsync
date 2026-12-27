@@ -4,7 +4,7 @@
 //
 import 'package:drift/drift.dart';
 
-class Inspections extends Table with TableInfo {
+class Inspections extends Table with TableInfo<Inspections, InspectionsData> {
   @override
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
@@ -83,8 +83,38 @@ class Inspections extends Table with TableInfo {
   @override
   Set<GeneratedColumn> get $primaryKey => {id};
   @override
-  Never map(Map<String, dynamic> data, {String? tablePrefix}) {
-    throw UnsupportedError('TableInfo.map in schema verification code');
+  InspectionsData map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return InspectionsData(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      title: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}title'],
+      )!,
+      site: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}site'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}updated_at'],
+      )!,
+      status: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}status'],
+      )!,
+      serverVersion: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}server_version'],
+      )!,
+    );
   }
 
   @override
@@ -98,7 +128,265 @@ class Inspections extends Table with TableInfo {
   bool get dontWriteConstraints => true;
 }
 
-class ChecklistItems extends Table with TableInfo {
+class InspectionsData extends DataClass implements Insertable<InspectionsData> {
+  final String id;
+  final String title;
+  final String site;
+  final String createdAt;
+  final String updatedAt;
+  final String status;
+  final int serverVersion;
+  const InspectionsData({
+    required this.id,
+    required this.title,
+    required this.site,
+    required this.createdAt,
+    required this.updatedAt,
+    required this.status,
+    required this.serverVersion,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['title'] = Variable<String>(title);
+    map['site'] = Variable<String>(site);
+    map['created_at'] = Variable<String>(createdAt);
+    map['updated_at'] = Variable<String>(updatedAt);
+    map['status'] = Variable<String>(status);
+    map['server_version'] = Variable<int>(serverVersion);
+    return map;
+  }
+
+  InspectionsCompanion toCompanion(bool nullToAbsent) {
+    return InspectionsCompanion(
+      id: Value(id),
+      title: Value(title),
+      site: Value(site),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+      status: Value(status),
+      serverVersion: Value(serverVersion),
+    );
+  }
+
+  factory InspectionsData.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return InspectionsData(
+      id: serializer.fromJson<String>(json['id']),
+      title: serializer.fromJson<String>(json['title']),
+      site: serializer.fromJson<String>(json['site']),
+      createdAt: serializer.fromJson<String>(json['createdAt']),
+      updatedAt: serializer.fromJson<String>(json['updatedAt']),
+      status: serializer.fromJson<String>(json['status']),
+      serverVersion: serializer.fromJson<int>(json['serverVersion']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'title': serializer.toJson<String>(title),
+      'site': serializer.toJson<String>(site),
+      'createdAt': serializer.toJson<String>(createdAt),
+      'updatedAt': serializer.toJson<String>(updatedAt),
+      'status': serializer.toJson<String>(status),
+      'serverVersion': serializer.toJson<int>(serverVersion),
+    };
+  }
+
+  InspectionsData copyWith({
+    String? id,
+    String? title,
+    String? site,
+    String? createdAt,
+    String? updatedAt,
+    String? status,
+    int? serverVersion,
+  }) => InspectionsData(
+    id: id ?? this.id,
+    title: title ?? this.title,
+    site: site ?? this.site,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+    status: status ?? this.status,
+    serverVersion: serverVersion ?? this.serverVersion,
+  );
+  InspectionsData copyWithCompanion(InspectionsCompanion data) {
+    return InspectionsData(
+      id: data.id.present ? data.id.value : this.id,
+      title: data.title.present ? data.title.value : this.title,
+      site: data.site.present ? data.site.value : this.site,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      status: data.status.present ? data.status.value : this.status,
+      serverVersion: data.serverVersion.present
+          ? data.serverVersion.value
+          : this.serverVersion,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('InspectionsData(')
+          ..write('id: $id, ')
+          ..write('title: $title, ')
+          ..write('site: $site, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('status: $status, ')
+          ..write('serverVersion: $serverVersion')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(id, title, site, createdAt, updatedAt, status, serverVersion);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is InspectionsData &&
+          other.id == this.id &&
+          other.title == this.title &&
+          other.site == this.site &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt &&
+          other.status == this.status &&
+          other.serverVersion == this.serverVersion);
+}
+
+class InspectionsCompanion extends UpdateCompanion<InspectionsData> {
+  final Value<String> id;
+  final Value<String> title;
+  final Value<String> site;
+  final Value<String> createdAt;
+  final Value<String> updatedAt;
+  final Value<String> status;
+  final Value<int> serverVersion;
+  final Value<int> rowid;
+  const InspectionsCompanion({
+    this.id = const Value.absent(),
+    this.title = const Value.absent(),
+    this.site = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.status = const Value.absent(),
+    this.serverVersion = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  InspectionsCompanion.insert({
+    required String id,
+    required String title,
+    required String site,
+    required String createdAt,
+    required String updatedAt,
+    required String status,
+    required int serverVersion,
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       title = Value(title),
+       site = Value(site),
+       createdAt = Value(createdAt),
+       updatedAt = Value(updatedAt),
+       status = Value(status),
+       serverVersion = Value(serverVersion);
+  static Insertable<InspectionsData> custom({
+    Expression<String>? id,
+    Expression<String>? title,
+    Expression<String>? site,
+    Expression<String>? createdAt,
+    Expression<String>? updatedAt,
+    Expression<String>? status,
+    Expression<int>? serverVersion,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (title != null) 'title': title,
+      if (site != null) 'site': site,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (status != null) 'status': status,
+      if (serverVersion != null) 'server_version': serverVersion,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  InspectionsCompanion copyWith({
+    Value<String>? id,
+    Value<String>? title,
+    Value<String>? site,
+    Value<String>? createdAt,
+    Value<String>? updatedAt,
+    Value<String>? status,
+    Value<int>? serverVersion,
+    Value<int>? rowid,
+  }) {
+    return InspectionsCompanion(
+      id: id ?? this.id,
+      title: title ?? this.title,
+      site: site ?? this.site,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      status: status ?? this.status,
+      serverVersion: serverVersion ?? this.serverVersion,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (title.present) {
+      map['title'] = Variable<String>(title.value);
+    }
+    if (site.present) {
+      map['site'] = Variable<String>(site.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<String>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<String>(updatedAt.value);
+    }
+    if (status.present) {
+      map['status'] = Variable<String>(status.value);
+    }
+    if (serverVersion.present) {
+      map['server_version'] = Variable<int>(serverVersion.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('InspectionsCompanion(')
+          ..write('id: $id, ')
+          ..write('title: $title, ')
+          ..write('site: $site, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('status: $status, ')
+          ..write('serverVersion: $serverVersion, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class ChecklistItems extends Table
+    with TableInfo<ChecklistItems, ChecklistItemsData> {
   @override
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
@@ -168,8 +456,34 @@ class ChecklistItems extends Table with TableInfo {
   @override
   Set<GeneratedColumn> get $primaryKey => {id};
   @override
-  Never map(Map<String, dynamic> data, {String? tablePrefix}) {
-    throw UnsupportedError('TableInfo.map in schema verification code');
+  ChecklistItemsData map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return ChecklistItemsData(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      inspectionId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}inspection_id'],
+      )!,
+      position: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}position'],
+      )!,
+      label: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}label'],
+      )!,
+      result: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}result'],
+      )!,
+      note: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}note'],
+      ),
+    );
   }
 
   @override
@@ -183,7 +497,243 @@ class ChecklistItems extends Table with TableInfo {
   bool get dontWriteConstraints => true;
 }
 
-class Photos extends Table with TableInfo {
+class ChecklistItemsData extends DataClass
+    implements Insertable<ChecklistItemsData> {
+  final String id;
+  final String inspectionId;
+  final int position;
+  final String label;
+  final String result;
+  final String? note;
+  const ChecklistItemsData({
+    required this.id,
+    required this.inspectionId,
+    required this.position,
+    required this.label,
+    required this.result,
+    this.note,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['inspection_id'] = Variable<String>(inspectionId);
+    map['position'] = Variable<int>(position);
+    map['label'] = Variable<String>(label);
+    map['result'] = Variable<String>(result);
+    if (!nullToAbsent || note != null) {
+      map['note'] = Variable<String>(note);
+    }
+    return map;
+  }
+
+  ChecklistItemsCompanion toCompanion(bool nullToAbsent) {
+    return ChecklistItemsCompanion(
+      id: Value(id),
+      inspectionId: Value(inspectionId),
+      position: Value(position),
+      label: Value(label),
+      result: Value(result),
+      note: note == null && nullToAbsent ? const Value.absent() : Value(note),
+    );
+  }
+
+  factory ChecklistItemsData.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return ChecklistItemsData(
+      id: serializer.fromJson<String>(json['id']),
+      inspectionId: serializer.fromJson<String>(json['inspectionId']),
+      position: serializer.fromJson<int>(json['position']),
+      label: serializer.fromJson<String>(json['label']),
+      result: serializer.fromJson<String>(json['result']),
+      note: serializer.fromJson<String?>(json['note']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'inspectionId': serializer.toJson<String>(inspectionId),
+      'position': serializer.toJson<int>(position),
+      'label': serializer.toJson<String>(label),
+      'result': serializer.toJson<String>(result),
+      'note': serializer.toJson<String?>(note),
+    };
+  }
+
+  ChecklistItemsData copyWith({
+    String? id,
+    String? inspectionId,
+    int? position,
+    String? label,
+    String? result,
+    Value<String?> note = const Value.absent(),
+  }) => ChecklistItemsData(
+    id: id ?? this.id,
+    inspectionId: inspectionId ?? this.inspectionId,
+    position: position ?? this.position,
+    label: label ?? this.label,
+    result: result ?? this.result,
+    note: note.present ? note.value : this.note,
+  );
+  ChecklistItemsData copyWithCompanion(ChecklistItemsCompanion data) {
+    return ChecklistItemsData(
+      id: data.id.present ? data.id.value : this.id,
+      inspectionId: data.inspectionId.present
+          ? data.inspectionId.value
+          : this.inspectionId,
+      position: data.position.present ? data.position.value : this.position,
+      label: data.label.present ? data.label.value : this.label,
+      result: data.result.present ? data.result.value : this.result,
+      note: data.note.present ? data.note.value : this.note,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ChecklistItemsData(')
+          ..write('id: $id, ')
+          ..write('inspectionId: $inspectionId, ')
+          ..write('position: $position, ')
+          ..write('label: $label, ')
+          ..write('result: $result, ')
+          ..write('note: $note')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(id, inspectionId, position, label, result, note);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is ChecklistItemsData &&
+          other.id == this.id &&
+          other.inspectionId == this.inspectionId &&
+          other.position == this.position &&
+          other.label == this.label &&
+          other.result == this.result &&
+          other.note == this.note);
+}
+
+class ChecklistItemsCompanion extends UpdateCompanion<ChecklistItemsData> {
+  final Value<String> id;
+  final Value<String> inspectionId;
+  final Value<int> position;
+  final Value<String> label;
+  final Value<String> result;
+  final Value<String?> note;
+  final Value<int> rowid;
+  const ChecklistItemsCompanion({
+    this.id = const Value.absent(),
+    this.inspectionId = const Value.absent(),
+    this.position = const Value.absent(),
+    this.label = const Value.absent(),
+    this.result = const Value.absent(),
+    this.note = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  ChecklistItemsCompanion.insert({
+    required String id,
+    required String inspectionId,
+    required int position,
+    required String label,
+    required String result,
+    this.note = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       inspectionId = Value(inspectionId),
+       position = Value(position),
+       label = Value(label),
+       result = Value(result);
+  static Insertable<ChecklistItemsData> custom({
+    Expression<String>? id,
+    Expression<String>? inspectionId,
+    Expression<int>? position,
+    Expression<String>? label,
+    Expression<String>? result,
+    Expression<String>? note,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (inspectionId != null) 'inspection_id': inspectionId,
+      if (position != null) 'position': position,
+      if (label != null) 'label': label,
+      if (result != null) 'result': result,
+      if (note != null) 'note': note,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  ChecklistItemsCompanion copyWith({
+    Value<String>? id,
+    Value<String>? inspectionId,
+    Value<int>? position,
+    Value<String>? label,
+    Value<String>? result,
+    Value<String?>? note,
+    Value<int>? rowid,
+  }) {
+    return ChecklistItemsCompanion(
+      id: id ?? this.id,
+      inspectionId: inspectionId ?? this.inspectionId,
+      position: position ?? this.position,
+      label: label ?? this.label,
+      result: result ?? this.result,
+      note: note ?? this.note,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (inspectionId.present) {
+      map['inspection_id'] = Variable<String>(inspectionId.value);
+    }
+    if (position.present) {
+      map['position'] = Variable<int>(position.value);
+    }
+    if (label.present) {
+      map['label'] = Variable<String>(label.value);
+    }
+    if (result.present) {
+      map['result'] = Variable<String>(result.value);
+    }
+    if (note.present) {
+      map['note'] = Variable<String>(note.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ChecklistItemsCompanion(')
+          ..write('id: $id, ')
+          ..write('inspectionId: $inspectionId, ')
+          ..write('position: $position, ')
+          ..write('label: $label, ')
+          ..write('result: $result, ')
+          ..write('note: $note, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class Photos extends Table with TableInfo<Photos, PhotosData> {
   @override
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
@@ -244,8 +794,30 @@ class Photos extends Table with TableInfo {
   @override
   Set<GeneratedColumn> get $primaryKey => {id};
   @override
-  Never map(Map<String, dynamic> data, {String? tablePrefix}) {
-    throw UnsupportedError('TableInfo.map in schema verification code');
+  PhotosData map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return PhotosData(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      inspectionId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}inspection_id'],
+      )!,
+      localPath: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}local_path'],
+      )!,
+      uploadState: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}upload_state'],
+      )!,
+      remoteKey: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}remote_key'],
+      ),
+    );
   }
 
   @override
@@ -257,6 +829,222 @@ class Photos extends Table with TableInfo {
   List<String> get customConstraints => const ['PRIMARY KEY (id)'];
   @override
   bool get dontWriteConstraints => true;
+}
+
+class PhotosData extends DataClass implements Insertable<PhotosData> {
+  final String id;
+  final String inspectionId;
+  final String localPath;
+  final String uploadState;
+  final String? remoteKey;
+  const PhotosData({
+    required this.id,
+    required this.inspectionId,
+    required this.localPath,
+    required this.uploadState,
+    this.remoteKey,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['inspection_id'] = Variable<String>(inspectionId);
+    map['local_path'] = Variable<String>(localPath);
+    map['upload_state'] = Variable<String>(uploadState);
+    if (!nullToAbsent || remoteKey != null) {
+      map['remote_key'] = Variable<String>(remoteKey);
+    }
+    return map;
+  }
+
+  PhotosCompanion toCompanion(bool nullToAbsent) {
+    return PhotosCompanion(
+      id: Value(id),
+      inspectionId: Value(inspectionId),
+      localPath: Value(localPath),
+      uploadState: Value(uploadState),
+      remoteKey: remoteKey == null && nullToAbsent
+          ? const Value.absent()
+          : Value(remoteKey),
+    );
+  }
+
+  factory PhotosData.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return PhotosData(
+      id: serializer.fromJson<String>(json['id']),
+      inspectionId: serializer.fromJson<String>(json['inspectionId']),
+      localPath: serializer.fromJson<String>(json['localPath']),
+      uploadState: serializer.fromJson<String>(json['uploadState']),
+      remoteKey: serializer.fromJson<String?>(json['remoteKey']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'inspectionId': serializer.toJson<String>(inspectionId),
+      'localPath': serializer.toJson<String>(localPath),
+      'uploadState': serializer.toJson<String>(uploadState),
+      'remoteKey': serializer.toJson<String?>(remoteKey),
+    };
+  }
+
+  PhotosData copyWith({
+    String? id,
+    String? inspectionId,
+    String? localPath,
+    String? uploadState,
+    Value<String?> remoteKey = const Value.absent(),
+  }) => PhotosData(
+    id: id ?? this.id,
+    inspectionId: inspectionId ?? this.inspectionId,
+    localPath: localPath ?? this.localPath,
+    uploadState: uploadState ?? this.uploadState,
+    remoteKey: remoteKey.present ? remoteKey.value : this.remoteKey,
+  );
+  PhotosData copyWithCompanion(PhotosCompanion data) {
+    return PhotosData(
+      id: data.id.present ? data.id.value : this.id,
+      inspectionId: data.inspectionId.present
+          ? data.inspectionId.value
+          : this.inspectionId,
+      localPath: data.localPath.present ? data.localPath.value : this.localPath,
+      uploadState: data.uploadState.present
+          ? data.uploadState.value
+          : this.uploadState,
+      remoteKey: data.remoteKey.present ? data.remoteKey.value : this.remoteKey,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PhotosData(')
+          ..write('id: $id, ')
+          ..write('inspectionId: $inspectionId, ')
+          ..write('localPath: $localPath, ')
+          ..write('uploadState: $uploadState, ')
+          ..write('remoteKey: $remoteKey')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(id, inspectionId, localPath, uploadState, remoteKey);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is PhotosData &&
+          other.id == this.id &&
+          other.inspectionId == this.inspectionId &&
+          other.localPath == this.localPath &&
+          other.uploadState == this.uploadState &&
+          other.remoteKey == this.remoteKey);
+}
+
+class PhotosCompanion extends UpdateCompanion<PhotosData> {
+  final Value<String> id;
+  final Value<String> inspectionId;
+  final Value<String> localPath;
+  final Value<String> uploadState;
+  final Value<String?> remoteKey;
+  final Value<int> rowid;
+  const PhotosCompanion({
+    this.id = const Value.absent(),
+    this.inspectionId = const Value.absent(),
+    this.localPath = const Value.absent(),
+    this.uploadState = const Value.absent(),
+    this.remoteKey = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  PhotosCompanion.insert({
+    required String id,
+    required String inspectionId,
+    required String localPath,
+    required String uploadState,
+    this.remoteKey = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       inspectionId = Value(inspectionId),
+       localPath = Value(localPath),
+       uploadState = Value(uploadState);
+  static Insertable<PhotosData> custom({
+    Expression<String>? id,
+    Expression<String>? inspectionId,
+    Expression<String>? localPath,
+    Expression<String>? uploadState,
+    Expression<String>? remoteKey,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (inspectionId != null) 'inspection_id': inspectionId,
+      if (localPath != null) 'local_path': localPath,
+      if (uploadState != null) 'upload_state': uploadState,
+      if (remoteKey != null) 'remote_key': remoteKey,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  PhotosCompanion copyWith({
+    Value<String>? id,
+    Value<String>? inspectionId,
+    Value<String>? localPath,
+    Value<String>? uploadState,
+    Value<String?>? remoteKey,
+    Value<int>? rowid,
+  }) {
+    return PhotosCompanion(
+      id: id ?? this.id,
+      inspectionId: inspectionId ?? this.inspectionId,
+      localPath: localPath ?? this.localPath,
+      uploadState: uploadState ?? this.uploadState,
+      remoteKey: remoteKey ?? this.remoteKey,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (inspectionId.present) {
+      map['inspection_id'] = Variable<String>(inspectionId.value);
+    }
+    if (localPath.present) {
+      map['local_path'] = Variable<String>(localPath.value);
+    }
+    if (uploadState.present) {
+      map['upload_state'] = Variable<String>(uploadState.value);
+    }
+    if (remoteKey.present) {
+      map['remote_key'] = Variable<String>(remoteKey.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PhotosCompanion(')
+          ..write('id: $id, ')
+          ..write('inspectionId: $inspectionId, ')
+          ..write('localPath: $localPath, ')
+          ..write('uploadState: $uploadState, ')
+          ..write('remoteKey: $remoteKey, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
 }
 
 class DatabaseAtV1 extends GeneratedDatabase {

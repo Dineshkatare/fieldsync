@@ -7,6 +7,7 @@
 
 # Generated code: collapsed in GitHub diffs, left out of language stats.
 *.g.dart linguist-generated
+*.steps.dart linguist-generated
 drift_schemas/** linguist-generated
 test/drift/**/generated/** linguist-generated
 
