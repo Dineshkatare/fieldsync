@@ -4,7 +4,7 @@
 
 Offline-first field inspection app built with Flutter. Inspectors capture checklists and photos with no signal; the app syncs and resolves conflicts when they're back online.
 
-**Status:** early development. You can create, edit and complete inspections with no connection; sync and photos are next. See the [roadmap board](https://github.com/users/Dineshkatare/projects/3) for the plan.
+**Status:** early development. You can create, edit and complete inspections with no connection, and every change is queued for sync. Sending the queue and photos are next. See the [roadmap board](https://github.com/users/Dineshkatare/projects/3) for the plan.
 
 ## How to run
 
@@ -42,9 +42,11 @@ flowchart LR
   UI["Screens<br/>(Riverpod, go_router)"] --> Repo["InspectionRepository<br/>(domain interface)"]
   Repo --> Impl["DriftInspectionRepository"]
   Impl --> DB[("SQLite via Drift")]
-  DB -.-> Sync["Sync engine"]
+  DB -.-> Sync["Sync engine<br/>(sends the outbox)"]
   Sync -.-> API["Supabase"]
 ```
+
+Every change is saved together with an entry in the `outbox` table, in one transaction, so no edit can miss the sync queue. Editing the same record again updates its waiting entry instead of adding another. [`outbox_table.dart`](lib/core/database/outbox_table.dart) explains why that is safe.
 
 Decisions and their trade-offs are recorded in [docs/adr](docs/adr):
 
