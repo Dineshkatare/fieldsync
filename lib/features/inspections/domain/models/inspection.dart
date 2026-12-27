@@ -36,31 +36,40 @@ final class const Inspection({
     required String site,
     required DateTime now,
   }) {
-    final cleanTitle = title.trim();
-    final cleanSite = site.trim();
-    if (cleanTitle.isEmpty) return Err(ValidationFailure('Title is required.'));
-    if (cleanSite.isEmpty) return Err(ValidationFailure('Site is required.'));
+    final failure = checkTitle(title) ?? checkSite(site);
+    if (failure != null) return Err(failure);
 
     return Ok(
       Inspection(
         id: id,
-        title: cleanTitle,
-        site: cleanSite,
+        title: title.trim(),
+        site: site.trim(),
         createdAt: now,
         updatedAt: now,
       ),
     );
   }
 
+  /// What is wrong with [title], or null if it is fine.
+  ///
+  /// Forms call this to show the message next to the field, so the rule and
+  /// its wording live in one place.
+  static ValidationFailure? checkTitle(String title) =>
+      title.trim().isEmpty ? ValidationFailure('Title is required.') : null;
+
+  /// What is wrong with [site], or null if it is fine.
+  static ValidationFailure? checkSite(String site) =>
+      site.trim().isEmpty ? ValidationFailure('Site is required.') : null;
+
   bool get isCompleted => status == InspectionStatus.completed;
 
   /// Gives the inspection a new title. Completed inspections are locked.
   Result<Inspection> rename(String newTitle, {required DateTime now}) {
     if (isCompleted) return Err(_lockedFailure);
-    final cleanTitle = newTitle.trim();
-    if (cleanTitle.isEmpty) return Err(ValidationFailure('Title is required.'));
+    final failure = checkTitle(newTitle);
+    if (failure != null) return Err(failure);
 
-    return Ok(_copyWith(title: cleanTitle, updatedAt: now));
+    return Ok(_copyWith(title: newTitle.trim(), updatedAt: now));
   }
 
   /// Marks the inspection as completed, which locks it against edits.
