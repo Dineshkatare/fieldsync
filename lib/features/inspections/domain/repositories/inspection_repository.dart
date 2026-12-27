@@ -9,6 +9,14 @@ abstract interface class InspectionRepository {
 
   Future<Inspection?> findInspection(String id);
 
+  /// Saves a new inspection together with its checklist, all or nothing.
+  ///
+  /// The list order becomes the display order.
+  Future<void> createInspection(
+    Inspection inspection,
+    List<ChecklistItem> items,
+  );
+
   /// Creates the inspection, or updates it if the id already exists.
   Future<void> saveInspection(Inspection inspection);
 
@@ -17,6 +25,9 @@ abstract interface class InspectionRepository {
 
   /// Replaces the whole checklist. The list order becomes the display order.
   Future<void> saveChecklist(String inspectionId, List<ChecklistItem> items);
+
+  /// Adds one item to the end of its inspection's checklist.
+  Future<void> addChecklistItem(ChecklistItem item);
 
   /// Saves the answer of one item that is already in a checklist.
   Future<void> saveAnswer(ChecklistItem item);

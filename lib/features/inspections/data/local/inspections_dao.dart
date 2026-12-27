@@ -26,6 +26,15 @@ class InspectionsDao extends DatabaseAccessor<AppDatabase>
   Future<void> upsertInspection(InspectionRow row) =>
       into(inspections).insertOnConflictUpdate(row);
 
+  /// Inserts an inspection and its checklist, all or nothing.
+  Future<void> insertInspection(
+    InspectionRow row,
+    List<ChecklistItemRow> checklist,
+  ) => transaction(() async {
+    await into(inspections).insert(row);
+    await batch((b) => b.insertAll(checklistItems, checklist));
+  });
+
   Future<List<ChecklistItemRow>> checklistFor(String inspectionId) =>
       (select(checklistItems)
             ..where((t) => t.inspectionId.equals(inspectionId))
@@ -41,6 +50,22 @@ class InspectionsDao extends DatabaseAccessor<AppDatabase>
       checklistItems,
     )..where((t) => t.inspectionId.equals(inspectionId))).go();
     await batch((b) => b.insertAll(checklistItems, rows));
+  });
+
+  /// Inserts the row [build] returns for the next free position.
+  ///
+  /// Reading the last position and inserting share a transaction, so two
+  /// items added at the same time can't get the same place.
+  Future<void> appendChecklistItem(
+    String inspectionId,
+    ChecklistItemRow Function(int position) build,
+  ) => transaction(() async {
+    final last = checklistItems.position.max();
+    final query = selectOnly(checklistItems)
+      ..addColumns([last])
+      ..where(checklistItems.inspectionId.equals(inspectionId));
+    final lastPosition = (await query.getSingle()).read(last) ?? -1;
+    await into(checklistItems).insert(build(lastPosition + 1));
   });
 
   /// Saves an answer and returns how many rows changed (0 = unknown id).

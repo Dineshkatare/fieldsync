@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:drift/drift.dart' show DatabaseConnection;
 import 'package:drift/native.dart';
@@ -51,6 +52,86 @@ void main() {
     inspectionId: 'insp-1',
     localPath: '/photos/$id.jpg',
   );
+
+  group('createInspection', () {
+    test('saves the inspection and its checklist in order', () async {
+      final original = inspection();
+      final items = [item('b'), item('a')];
+
+      await repository.createInspection(original, items);
+
+      expect(await repository.findInspection('insp-1'), original);
+      expect(await repository.checklistFor('insp-1'), items);
+    });
+
+    test('saves nothing if one checklist item fails', () async {
+      await expectLater(
+        repository.createInspection(inspection(), [item('a'), item('a')]),
+        throwsA(isA<Exception>()),
+      );
+
+      expect(await repository.findInspection('insp-1'), null);
+    });
+
+    test("refuses another inspection's items", () async {
+      expect(
+        () => repository.createInspection(inspection(), [
+          item('a', inspectionId: 'insp-2'),
+        ]),
+        throwsArgumentError,
+      );
+    });
+  });
+
+  group('addChecklistItem', () {
+    test('adds to the end and keeps earlier answers', () async {
+      const answered = ChecklistItem(
+        id: 'a',
+        inspectionId: 'insp-1',
+        label: 'Check a',
+        result: CheckResult.pass,
+      );
+      await repository.createInspection(inspection(), [answered]);
+
+      await repository.addChecklistItem(item('b'));
+
+      expect(await repository.checklistFor('insp-1'), [answered, item('b')]);
+    });
+
+    test('keeps the order of items added at the same time', () async {
+      await repository.createInspection(inspection(), []);
+
+      await Future.wait([
+        for (final id in ['c', 'a', 'b']) repository.addChecklistItem(item(id)),
+      ]);
+
+      expect(await repository.checklistFor('insp-1'), [
+        item('c'),
+        item('a'),
+        item('b'),
+      ]);
+    });
+  });
+
+  test('data is still there after the app restarts', () async {
+    final folder = Directory.systemTemp.createTempSync('fieldsync_test');
+    addTearDown(() => folder.deleteSync(recursive: true));
+    final file = File('${folder.path}/fieldsync.sqlite');
+
+    final before = AppDatabase(NativeDatabase(file));
+    await DriftInspectionRepository(before.inspectionsDao)
+        .createInspection(inspection(), [item('a')]);
+    await before.close();
+
+    final after = AppDatabase(NativeDatabase(file));
+    final reopened = DriftInspectionRepository(after.inspectionsDao);
+    final found = await reopened.findInspection('insp-1');
+    final checklist = await reopened.checklistFor('insp-1');
+    await after.close();
+
+    expect(found, inspection());
+    expect(checklist, [item('a')]);
+  });
 
   group('inspections', () {
     test('a saved inspection is read back unchanged', () async {

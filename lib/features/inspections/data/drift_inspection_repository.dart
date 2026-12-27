@@ -27,17 +27,17 @@ final class DriftInspectionRepository implements InspectionRepository {
   }
 
   @override
-  Future<void> saveInspection(Inspection inspection) => _dao.upsertInspection(
-    InspectionRow(
-      id: inspection.id,
-      title: inspection.title,
-      site: inspection.site,
-      createdAt: inspection.createdAt,
-      updatedAt: inspection.updatedAt,
-      status: inspection.status,
-      serverVersion: inspection.serverVersion,
-    ),
+  Future<void> createInspection(
+    Inspection inspection,
+    List<ChecklistItem> items,
+  ) => _dao.insertInspection(
+    _inspectionToRow(inspection),
+    _checklistToRows(inspection.id, items),
   );
+
+  @override
+  Future<void> saveInspection(Inspection inspection) =>
+      _dao.upsertInspection(_inspectionToRow(inspection));
 
   @override
   Future<List<ChecklistItem>> checklistFor(String inspectionId) async {
@@ -50,22 +50,17 @@ final class DriftInspectionRepository implements InspectionRepository {
     String inspectionId,
     List<ChecklistItem> items,
   ) async {
-    if (items.any((item) => item.inspectionId != inspectionId)) {
-      throw ArgumentError('Some items belong to another inspection.', 'items');
-    }
-
-    await _dao.replaceChecklist(inspectionId, [
-      for (final (position, item) in items.indexed)
-        ChecklistItemRow(
-          id: item.id,
-          inspectionId: item.inspectionId,
-          position: position,
-          label: item.label,
-          result: item.result,
-          note: item.note,
-        ),
-    ]);
+    await _dao.replaceChecklist(
+      inspectionId,
+      _checklistToRows(inspectionId, items),
+    );
   }
+
+  @override
+  Future<void> addChecklistItem(ChecklistItem item) => _dao.appendChecklistItem(
+    item.inspectionId,
+    (position) => _checklistItemToRow(item, position),
+  );
 
   @override
   Future<void> saveAnswer(ChecklistItem item) async {
@@ -97,6 +92,41 @@ final class DriftInspectionRepository implements InspectionRepository {
       uploadState: photo.uploadState,
       remoteKey: photo.remoteKey,
     ),
+  );
+
+  static InspectionRow _inspectionToRow(Inspection inspection) => InspectionRow(
+    id: inspection.id,
+    title: inspection.title,
+    site: inspection.site,
+    createdAt: inspection.createdAt,
+    updatedAt: inspection.updatedAt,
+    status: inspection.status,
+    serverVersion: inspection.serverVersion,
+  );
+
+  static List<ChecklistItemRow> _checklistToRows(
+    String inspectionId,
+    List<ChecklistItem> items,
+  ) {
+    if (items.any((item) => item.inspectionId != inspectionId)) {
+      throw ArgumentError('Some items belong to another inspection.', 'items');
+    }
+    return [
+      for (final (position, item) in items.indexed)
+        _checklistItemToRow(item, position),
+    ];
+  }
+
+  static ChecklistItemRow _checklistItemToRow(
+    ChecklistItem item,
+    int position,
+  ) => ChecklistItemRow(
+    id: item.id,
+    inspectionId: item.inspectionId,
+    position: position,
+    label: item.label,
+    result: item.result,
+    note: item.note,
   );
 
   static Inspection _inspectionFromRow(InspectionRow row) => Inspection(
