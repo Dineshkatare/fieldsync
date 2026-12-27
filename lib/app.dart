@@ -1,17 +1,18 @@
+import 'package:fieldsync/core/router/app_router.dart';
 import 'package:fieldsync/core/theme/app_theme.dart';
-import 'package:fieldsync/features/inspections/presentation/inspections_screen.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-class FieldsyncApp extends StatelessWidget {
+class FieldsyncApp extends ConsumerWidget {
   const new({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    return MaterialApp(
+  Widget build(BuildContext context, WidgetRef ref) {
+    return MaterialApp.router(
       title: 'fieldsync',
       theme: AppTheme.light,
       darkTheme: AppTheme.dark,
-      home: const InspectionsScreen(),
+      routerConfig: ref.watch(routerProvider),
     );
   }
 }
