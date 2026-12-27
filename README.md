@@ -4,7 +4,7 @@
 
 Offline-first field inspection app built with Flutter. Inspectors capture checklists and photos with no signal; the app syncs and resolves conflicts when they're back online.
 
-**Status:** early development. The domain models and local database are in place; the screens and sync are next. See the [roadmap board](https://github.com/users/Dineshkatare/projects/3) for the plan.
+**Status:** early development. You can create, edit and complete inspections with no connection; sync and photos are next. See the [roadmap board](https://github.com/users/Dineshkatare/projects/3) for the plan.
 
 ## How to run
 
@@ -39,7 +39,7 @@ The device's database is the source of truth. Screens read and write only that, 
 
 ```mermaid
 flowchart LR
-  UI["Screens"] -.-> Repo["InspectionRepository<br/>(domain interface)"]
+  UI["Screens<br/>(Riverpod, go_router)"] --> Repo["InspectionRepository<br/>(domain interface)"]
   Repo --> Impl["DriftInspectionRepository"]
   Impl --> DB[("SQLite via Drift")]
   DB -.-> Sync["Sync engine"]
@@ -56,10 +56,11 @@ What I learned along the way is in the [devlog](docs/devlog.md).
 
 ```
 lib/
-  app.dart                 # MaterialApp: theme and home screen
-  core/                    # code shared by all features (theme, database, Result type)
+  app.dart                 # MaterialApp: theme and router
+  core/                    # code shared by all features (theme, router, database, Result type)
   features/
     inspections/
+      inspection_providers.dart  # wires the layers together
       domain/              # pure Dart models and rules, no Flutter imports
       data/                # local database and sync with the backend
       presentation/        # screens and widgets
