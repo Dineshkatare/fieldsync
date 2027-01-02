@@ -16,8 +16,11 @@ final databaseProvider = Provider<AppDatabase>((ref) {
 });
 
 final inspectionRepositoryProvider = Provider<InspectionRepository>(
-  (ref) =>
-      DriftInspectionRepository(ref.watch(databaseProvider).inspectionsDao),
+  (ref) => DriftInspectionRepository(
+    ref.watch(databaseProvider),
+    newId: ref.watch(newIdProvider),
+    now: ref.watch(clockProvider),
+  ),
 );
 
 /// All inspections, updated by the database whenever one changes.
